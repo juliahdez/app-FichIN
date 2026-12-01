@@ -24,3 +24,28 @@ hs_err_pid*.log
 /backend/*.csr
 /backend/*.srl
 /backend/__pycache__/
+
+
+# P3.3 - Firma de publicacion: NUNCA en git
+claves.properties
+claves-practica.jks
+claves-grupo.jks
+*.jks
+*.keystore
+
+# P3.3 - Variables locales (llevan rutas de cada uno)
+variables.ps1
+variables.sh
+
+# P3.3 - Artefactos y volcados de la practica
+release-paso1.apk
+release-sin-reducir.apk
+manifiesto.txt
+dependencias.txt
+antes/
+despues/
+recientes_antes.png
+recientes_despues.png
+*.db
+*.db-shm
+*.db-wal
