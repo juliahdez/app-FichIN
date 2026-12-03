@@ -1,3 +1,13 @@
+import java.io.FileInputStream
+import java.util.Properties
+
+// P3.3 paso 1: la contraseña de la firma se lee de claves.properties,
+// que está en la raíz del proyecto y git ignora.
+val propsClaves = Properties().apply {
+    val fichero = rootProject.file("claves.properties")
+    if (fichero.exists()) load(FileInputStream(fichero))
+}
+
 plugins {
     alias(libs.plugins.android.application)
     alias(libs.plugins.kotlin.compose)
@@ -22,11 +32,26 @@ android {
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
 
+    signingConfigs {
+        create("publicacion") {
+            storeFile = rootProject.file(
+                propsClaves.getProperty("almacen") ?: "claves-practica.jks"
+            )
+            storePassword = propsClaves.getProperty("clave_almacen")
+            keyAlias = propsClaves.getProperty("alias")
+            keyPassword = propsClaves.getProperty("clave_alias")
+        }
+    }
+
     buildTypes {
         release {
+            signingConfig = signingConfigs.getByName("publicacion")
+
+            // P3.3 paso 6: reduccion y ofuscacion de TODA la aplicacion.
+            // Sin packageScope: es experimental y con el la release se
+            // cerraba al arrancar (IllegalAccessError).
             optimization {
                 enable = true
-                packageScope = setOf("androidx.**", "kotlin.**", "kotlinx.**")
             }
         }
     }
@@ -36,9 +61,9 @@ android {
     }
     buildFeatures {
         compose = true
+        buildConfig = true   // P3.3: hace falta para BuildConfig.DEBUG (paso 5b)
     }
 }
-
 dependencies {
     implementation(platform(libs.androidx.compose.bom))
     implementation(libs.androidx.activity.compose)

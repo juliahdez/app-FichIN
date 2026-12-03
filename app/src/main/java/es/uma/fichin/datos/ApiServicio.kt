@@ -2,6 +2,7 @@ package es.uma.fichin.datos
 
 import retrofit2.converter.kotlinx.serialization.asConverterFactory
 import es.uma.fichin.modelo.*
+import es.uma.fichin.BuildConfig
 import kotlinx.serialization.json.Json
 import okhttp3.MediaType.Companion.toMediaType
 import okhttp3.OkHttpClient
@@ -77,7 +78,7 @@ object ClienteRed {
      * recupera decompilándolo, tal como comprobaste en la práctica P2.1.
      * ¿Es eso un problema? ¿Y si en lugar de una dirección fuera una clave?
      */
-    const val BASE_URL = "https://192.168.1.96:8443/"
+    const val BASE_URL = "https://192.168.1.99:8443/"
 
     fun crear(): ApiServicio {
 
@@ -93,8 +94,14 @@ object ClienteRed {
          * ¿Quién podría leer esos registros, y con qué privilegios? Se retoma
          * en la sesión 3.6.
          */
-        val registro = HttpLoggingInterceptor().apply {
-            level = HttpLoggingInterceptor.Level.BASIC
+        val constructor = OkHttpClient.Builder()
+
+        if (BuildConfig.DEBUG) {
+            constructor.addInterceptor(
+                HttpLoggingInterceptor().apply {
+                    level = HttpLoggingInterceptor.Level.BASIC
+                }
+            )
         }
 
         /*
@@ -103,8 +110,7 @@ object ClienteRed {
          * en network_security_config.xml, y no en este cliente: la política
          * se aplica a todo el proceso y se audita leyendo un solo fichero.
          */
-        val cliente = OkHttpClient.Builder()
-            .addInterceptor(registro)
+        val cliente = constructor
             .build()
 
         /*

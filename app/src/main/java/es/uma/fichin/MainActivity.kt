@@ -1,7 +1,6 @@
 package es.uma.fichin
 
 import android.os.Bundle
-import android.view.WindowManager
 import androidx.activity.compose.setContent
 import androidx.fragment.app.FragmentActivity
 import androidx.lifecycle.ViewModel
@@ -20,16 +19,15 @@ import es.uma.fichin.ui.theme.FichINTheme
  *  2. La sesión se crea UNA vez y se comparte entre repositorio y puerta.
  *  3. La navegación va envuelta en PuertaBiometrica.
  *
- * Se mantiene el FLAG_SECURE que ya tenía FichIN.
+ * Desde P3.3 FLAG_SECURE ya no se aplica a toda la ventana: solo en
+ * PantallaDetalle, mediante VentanaSegura (ui/VentanaSegura.kt).
  */
 class MainActivity : FragmentActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        window.setFlags(
-            WindowManager.LayoutParams.FLAG_SECURE,
-            WindowManager.LayoutParams.FLAG_SECURE
-        )
+        Resiliencia.comprobar(this)
+
 
         // CAMBIO 2: una sola instancia, compartida por el repositorio y la puerta
         val sesion = SesionLocal(applicationContext)

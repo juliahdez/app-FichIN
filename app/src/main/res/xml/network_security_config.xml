@@ -11,9 +11,9 @@
     </base-config>
 
     <domain-config>
-        <!-- 192.168.1.96: la IP de vuestro ordenador en la red local.
+        <!-- 192.168.1.99: la IP de vuestro ordenador en la red local.
              Ver preparacion/quitar_adb_reverse.txt -->
-        <domain includeSubdomains="true">192.168.1.96</domain>
+        <domain includeSubdomains="true">192.168.1.99</domain>
 
         <!-- El resumen NO es del certificado: es de su clave publica
              (SubjectPublicKeyInfo), en SHA-256 y base64. Lo imprime
@@ -25,13 +25,13 @@
         <pin-set expiration="2026-12-31">
 
             <!-- Resumen del certificado que esta en uso ahora -->
-            <pin digest="SHA-256">jXz6FkJQXyhvjS08sPAv+rEW7/lelZ3pb1OSbH2bvnE=</pin>
+            <pin digest="SHA-256">dpcfOI9Nt8EgX2ldVTnGlW0qqcetiOIt5AkFZZDAvw8=</pin>
 
             <!-- Resumen del segundo certificado, el de recambio.
                  No es opcional: sin el, el dia que la clave cambie la
                  aplicacion queda inservible y solo se arregla publicando
                  una version nueva. -->
-            <pin digest="SHA-256">rxF9dOOjCyJ+e8FsyfqUh+vWVRzpiN8B9PX0t4Wcg6g=</pin>
+            <pin digest="SHA-256">YB9WRYpg9ZMLa5BRiW3q33Xxju+8cT6UyeXekNYV9VQ=</pin>
 
         </pin-set>
     </domain-config>
