@@ -1,7 +1,4 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Paso 5 - Aplicar anclaje de certificados.
-     Sustituye al fichero del paso 4. Lo unico que cambia es el bloque
-     <pin-set>: las anclas de confianza siguen siendo las mismas. -->
 <network-security-config>
 
     <base-config cleartextTrafficPermitted="false">
@@ -10,29 +7,17 @@
         </trust-anchors>
     </base-config>
 
-    <domain-config>
-        <!-- 192.168.1.99: la IP de vuestro ordenador en la red local.
-             Ver preparacion/quitar_adb_reverse.txt -->
-        <domain includeSubdomains="true">192.168.1.99</domain>
+    <domain-config cleartextTrafficPermitted="false">
+        <domain includeSubdomains="false">10.0.2.2</domain>
 
-        <!-- El resumen NO es del certificado: es de su clave publica
-             (SubjectPublicKeyInfo), en SHA-256 y base64. Lo imprime
-             generar_certificado.sh al terminar.
+        <trust-anchors>
+            <certificates src="@raw/cert_auditoria"
+                overridePins="false" />
+        </trust-anchors>
 
-             Cuando llega la fecha de caducidad el anclaje deja de aplicarse
-             y la aplicacion vuelve a la validacion normal. No deja de
-             funcionar: es una valvula de seguridad. -->
-        <pin-set expiration="2026-12-31">
-
-            <!-- Resumen del certificado que esta en uso ahora -->
-            <pin digest="SHA-256">dpcfOI9Nt8EgX2ldVTnGlW0qqcetiOIt5AkFZZDAvw8=</pin>
-
-            <!-- Resumen del segundo certificado, el de recambio.
-                 No es opcional: sin el, el dia que la clave cambie la
-                 aplicacion queda inservible y solo se arregla publicando
-                 una version nueva. -->
-            <pin digest="SHA-256">YB9WRYpg9ZMLa5BRiW3q33Xxju+8cT6UyeXekNYV9VQ=</pin>
-
+        <pin-set expiration="2027-12-31">
+            <pin digest="SHA-256">iNmKnSl3HLwHJ44awPfLB8jp+CUusFDZyuMvmuM1GBI=</pin>
+            <pin digest="SHA-256">GAk04niSLEioF8v7BeKtAjeSt0uC/1pxiirEwCBNgmU=</pin>
         </pin-set>
     </domain-config>
 
