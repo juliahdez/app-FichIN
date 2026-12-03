@@ -26,6 +26,7 @@ class MainActivity : FragmentActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        Resiliencia.comprobar(this)
 
 
         // CAMBIO 2: una sola instancia, compartida por el repositorio y la puerta
