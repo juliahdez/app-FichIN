@@ -16,6 +16,7 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.ui.platform.LocalContext
 import android.widget.Toast
 import es.uma.fichin.modelo.MotivoError
+import androidx.navigation.compose.currentBackStackEntryAsState
 
 /**
  * Navegación entre pantallas. ESTÁ TERMINADA: no hace falta tocarla en P2.2.
@@ -26,6 +27,12 @@ import es.uma.fichin.modelo.MotivoError
 @Composable
 fun Navegacion(vistaModelo: VistaModelo, hayDeSesion: Boolean = false) {
     val navController = rememberNavController()
+    val entradaActual by navController.currentBackStackEntryAsState()
+    val rutaActual = entradaActual?.destination?.route
+
+    if (rutaActual == "lista" || rutaActual == "detalle/{id}") {
+        VentanaSegura()
+    }
     val inicio = remember { if (hayDeSesion) "lista" else "login" }
     val estadoLogin by vistaModelo.estadoLogin.collectAsState()
     val estadoLista by vistaModelo.estadoLista.collectAsState()
@@ -106,12 +113,26 @@ fun Navegacion(vistaModelo: VistaModelo, hayDeSesion: Boolean = false) {
 
         ) { entrada ->
             val id = entrada.arguments?.getInt("id") ?: 0
-            PantallaDetalle(
-                id = id,
-                estado = estadoDetalle,
-                onCargar = { vistaModelo.cargarDetalle(it) },
-                onVolver = { navController.popBackStack() }
-            )
+
+            if (!hayDeSesion || id <= 0) {
+                LaunchedEffect(hayDeSesion, id) {
+                    navController.navigate(
+                        if (hayDeSesion) "lista" else "login"
+                    ) {
+                        popUpTo(navController.graph.id) {
+                            inclusive = true
+                        }
+                        launchSingleTop = true
+                    }
+                }
+            } else {
+                PantallaDetalle(
+                    id = id,
+                    estado = estadoDetalle,
+                    onCargar = { vistaModelo.cargarDetalle(it) },
+                    onVolver = { navController.popBackStack() }
+                )
+            }
         }
     }
 }

@@ -45,7 +45,6 @@ fun PantallaDetalle(
     onCargar: (Int) -> Unit,
     onVolver: () -> Unit
 ) {
-    VentanaSegura()
 
     /*
      * LaunchedEffect lanza la carga UNA vez por cada valor distinto de `id`, y
@@ -81,12 +80,18 @@ fun PantallaDetalle(
              * Compara esto con el when de PantallaLogin.kt, que sí tiene un
              * else: allí un estado nuevo pasaría desapercibido.
              */
-            when (estado) {
+            val estadoSeguro =
+                if (estado is EstadoUi.Exito && estado.datos.id != id) {
+                    EstadoUi.Cargando
+                } else {
+                    estado
+                }
+            when (estadoSeguro) {
                 is EstadoUi.Reposo -> CircularProgressIndicator()
                 is EstadoUi.Cargando -> CircularProgressIndicator()
 
                 is EstadoUi.Error -> Text(
-                    text = mensajeDeError(estado.motivo),
+                    text = mensajeDeError(estadoSeguro.motivo),
                     color = MaterialTheme.colorScheme.error
                 )
 
@@ -94,7 +99,7 @@ fun PantallaDetalle(
                     modifier = Modifier.fillMaxSize().padding(24.dp)
                 ) {
                     Text(
-                        estado.datos.titulo,
+                        estadoSeguro.datos.titulo,
                         style = MaterialTheme.typography.headlineSmall
                     )
 
@@ -108,7 +113,7 @@ fun PantallaDetalle(
                     Spacer(Modifier.height(4.dp))
 
                     Text(
-                        estado.datos.contenido,
+                        estadoSeguro.datos.contenido,
                         style = MaterialTheme.typography.bodyLarge
                     )
 
@@ -122,7 +127,7 @@ fun PantallaDetalle(
                     Spacer(Modifier.height(4.dp))
 
                     Text(
-                        formatearFechaFichaje(estado.datos.fecha),
+                        formatearFechaFichaje(estadoSeguro.datos.fecha),
                         style = MaterialTheme.typography.bodyMedium
                     )
                 }
