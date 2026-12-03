@@ -8,6 +8,8 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.unit.dp
 import es.uma.fichin.modelo.*
+import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.ui.text.input.KeyboardType
 
 /**
  * Pantalla de acceso. ESTÁ TERMINADA: no hace falta tocarla en P2.2.
@@ -65,6 +67,10 @@ fun PantallaLogin(
             label = { Text("Contraseña") },
             singleLine = true,
             visualTransformation = PasswordVisualTransformation(),
+            keyboardOptions = KeyboardOptions(
+                keyboardType = KeyboardType.Password,
+                autoCorrectEnabled = false
+            ),
             modifier = Modifier.fillMaxWidth()
         )
         Spacer(Modifier.height(20.dp))

@@ -71,7 +71,7 @@ object Resiliencia {
      * Ese valor viene en hexadecimal con dos puntos o sin ellos. Pegadlo
      * aqui en MINUSCULAS y SIN separadores.
      */
-    private const val FIRMA_ESPERADA = "bb87db37d522b0b56ad5f90e35d40302c16dc13571e71ba2711c0b95b20679f3"
+    private const val FIRMA_ESPERADA = "8ad7ebfd0e5969a6d20ab2c5c7fef38be2c0c5631c73edfc097e782aee211aa4"
 
     fun comprobar(contexto: Context) {
         val actual = resumenDeLaFirma(contexto)

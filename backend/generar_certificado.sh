@@ -69,6 +69,8 @@ basicConstraints = CA:FALSE
 keyUsage = critical,digitalSignature,keyEncipherment
 extendedKeyUsage = serverAuth
 subjectAltName = $SAN
+subjectKeyIdentifier = hash
+authorityKeyIdentifier = keyid:always
 EOF
     openssl req -newkey rsa:2048 -nodes -keyout "$2" -out .hoja.csr -config .hoja.cnf 2>/dev/null
     openssl x509 -req -in .hoja.csr -CA ca.pem -CAkey ca-clave.pem -CAcreateserial \
