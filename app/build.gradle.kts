@@ -47,13 +47,12 @@ android {
         release {
             signingConfig = signingConfigs.getByName("publicacion")
 
-            // Viene generado y con la optimizacion YA ACTIVADA, limitada a las
-            // librerias. Se apaga aqui a proposito: el paso 6 la enciende entera
-            // y compara los dos artefactos.
-            // optimization {
-            //     enable = true
-            //     packageScope = setOf("androidx.**", "kotlin.**", "kotlinx.**")
-            // }
+            // P3.3 paso 6: reduccion y ofuscacion de TODA la aplicacion.
+            // Sin packageScope: es experimental y con el la release se
+            // cerraba al arrancar (IllegalAccessError).
+            optimization {
+                enable = true
+            }
         }
     }
     compileOptions {
