@@ -45,6 +45,7 @@ fun PantallaDetalle(
     onCargar: (Int) -> Unit,
     onVolver: () -> Unit
 ) {
+    VentanaSegura()
 
     /*
      * LaunchedEffect lanza la carga UNA vez por cada valor distinto de `id`, y

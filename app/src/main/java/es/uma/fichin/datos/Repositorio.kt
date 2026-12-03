@@ -1,6 +1,5 @@
 package es.uma.fichin.datos
 
-import android.util.Log
 import es.uma.fichin.modelo.*
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
@@ -56,7 +55,7 @@ class Repositorio(
                    token desaparece: así demuestras la causa en lugar de
                    suponerla.
                    ---------------------------------------------------------- */
-                Log.d("Repositorio", "Login correcto:")
+                Registro.d("Repositorio", "Login correcto:")
 
                 sesion.guardarSesion(respuesta.token, respuesta.usuario)
                 EstadoUi.Exito(respuesta)

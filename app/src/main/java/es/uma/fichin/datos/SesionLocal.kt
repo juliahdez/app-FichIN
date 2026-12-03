@@ -2,7 +2,6 @@ package es.uma.fichin.datos
 
 import android.content.Context
 import android.content.SharedPreferences
-import android.util.Log
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -149,7 +148,7 @@ class SesionLocal(contexto: Context) {
             _estado.value = Estado.ABIERTA
             true
         } catch (e: Exception) {
-            Log.w("SesionLocal", "Sesión irrecuperable: ${e.javaClass.simpleName}")
+            Registro.w("SesionLocal", "Sesión irrecuperable: ${e.javaClass.simpleName}")
             descartarSesionIrrecuperable()
             false
         }
@@ -169,7 +168,7 @@ class SesionLocal(contexto: Context) {
         try {
             Cripto.borrarClave()
         } catch (e: Exception) {
-            Log.w("SesionLocal", "No se ha podido borrar la clave: ${e.javaClass.simpleName}")
+            Registro.w("SesionLocal", "No se ha podido borrar la clave: ${e.javaClass.simpleName}")
         }
         _estado.value = Estado.SIN_SESION
     }
