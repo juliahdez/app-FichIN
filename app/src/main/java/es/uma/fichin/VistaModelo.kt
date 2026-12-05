@@ -9,6 +9,11 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.Job
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.cancelAndJoin
+import kotlinx.coroutines.CancellationException
+import es.uma.fichin.datos.Registro
 
 /**
  * Modelo de vista de la aplicación.
@@ -46,28 +51,53 @@ class VistaModelo(private val repositorio: Repositorio) : ViewModel() {
     private var trabajoPerfil: Job? = null
 
     private var cerrandoSesion = false
+    private var trabajoSesion =
+        SupervisorJob(viewModelScope.coroutineContext[Job])
+
+    private var trabajoLista: Job? = null
+    private var trabajoDetalle: Job? = null
+
+    private fun lanzarEnSesion(
+        bloque: suspend CoroutineScope.() -> Unit
+    ): Job = viewModelScope.launch(
+        trabajoSesion,
+        block = bloque
+    )
 
 
     fun entrar(usuario: String, clave: String) {
-        viewModelScope.launch {
-            _estadoLogin.value = EstadoUi.Cargando
-            _estadoLogin.value = repositorio.iniciarSesion(usuario, clave)
+        if (cerrandoSesion ||
+            _estadoLogin.value is EstadoUi.Cargando
+        ) return
+
+        _estadoLogin.value = EstadoUi.Cargando
+
+        lanzarEnSesion {
+            _estadoLogin.value =
+                repositorio.iniciarSesion(usuario, clave)
         }
     }
 
     fun cargarFichajes() {
-        if (cerrandoSesion) return
-        viewModelScope.launch {
+        if (cerrandoSesion ||
+            _estadoRegistro.value is EstadoUi.Cargando
+        ) return
+
+        trabajoLista?.cancel()
+
+        trabajoLista = lanzarEnSesion {
             _estadoLista.value = EstadoUi.Cargando
             _estadoLista.value = repositorio.obtenerFichajes()
         }
     }
 
     fun cargarPerfil() {
+        if (cerrandoSesion) return
+
         trabajoPerfil?.cancel()
         _nombreEmpleado.value = null
 
-        trabajoPerfil = viewModelScope.launch {
+        trabajoPerfil = lanzarEnSesion {
             val resultado = repositorio.obtenerPerfil()
 
             if (resultado is EstadoUi.Exito) {
@@ -81,15 +111,20 @@ class VistaModelo(private val repositorio: Repositorio) : ViewModel() {
         latitud: Double,
         longitud: Double
     ) {
-        if (_estadoRegistro.value is EstadoUi.Cargando) return
+        if (cerrandoSesion ||
+            _estadoRegistro.value is EstadoUi.Cargando
+        ) return
 
         _estadoRegistro.value = EstadoUi.Cargando
 
-        viewModelScope.launch {
+        val anterior = trabajoLista
+        anterior?.cancel()
+
+        lanzarEnSesion {
+            anterior?.join()
+
             val resultado = repositorio.registrarFichaje(
-                tipo,
-                latitud,
-                longitud
+                tipo, latitud, longitud
             )
 
             if (resultado is EstadoUi.Exito) {
@@ -102,9 +137,14 @@ class VistaModelo(private val repositorio: Repositorio) : ViewModel() {
     }
 
     fun cargarDetalle(id: Int) {
-        viewModelScope.launch {
-            _estadoDetalle.value = EstadoUi.Cargando
-            _estadoDetalle.value = repositorio.obtenerFichaje(id)
+        if (cerrandoSesion) return
+
+        trabajoDetalle?.cancel()
+        _estadoDetalle.value = EstadoUi.Cargando
+
+        trabajoDetalle = lanzarEnSesion {
+            _estadoDetalle.value =
+                repositorio.obtenerFichaje(id)
         }
     }
 
@@ -124,23 +164,42 @@ class VistaModelo(private val repositorio: Repositorio) : ViewModel() {
         if (cerrandoSesion) return
         cerrandoSesion = true
 
-        trabajoPerfil?.cancel()
         _nombreEmpleado.value = null
         _estadoLista.value = EstadoUi.Cargando
+        _estadoDetalle.value = EstadoUi.Reposo
+        _estadoRegistro.value = EstadoUi.Reposo
 
         viewModelScope.launch {
             try {
+                trabajoSesion.cancelAndJoin()
                 repositorio.cerrarSesion()
 
+            } catch (e: CancellationException) {
+                throw e
+
+            } catch (e: Exception) {
+                Registro.error(
+                    "VistaModelo",
+                    "Error en cierre: ${e.javaClass.simpleName}"
+                )
+
+            } finally {
                 _estadoLogin.value = EstadoUi.Reposo
                 _estadoLista.value = EstadoUi.Reposo
                 _estadoDetalle.value = EstadoUi.Reposo
                 _estadoRegistro.value = EstadoUi.Reposo
 
-                onCerrada()
-            } finally {
+                trabajoSesion =
+                    SupervisorJob(viewModelScope.coroutineContext[Job])
+
+                trabajoLista = null
+                trabajoDetalle = null
+                trabajoPerfil = null
+
                 cerrandoSesion = false
             }
+
+            onCerrada()
         }
     }
 }

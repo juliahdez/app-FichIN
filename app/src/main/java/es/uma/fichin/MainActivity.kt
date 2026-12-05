@@ -10,6 +10,7 @@ import es.uma.fichin.datos.*
 import es.uma.fichin.ui.Navegacion
 import es.uma.fichin.ui.PuertaBiometrica
 import es.uma.fichin.ui.theme.FichINTheme
+import es.uma.fichin.ui.PermisoRedLocal
 
 /**
  * Punto de entrada · versión P3.1 (paso 4).
@@ -43,8 +44,16 @@ class MainActivity : FragmentActivity() {
                 val vistaModelo: VistaModelo = viewModel(factory = FabricaVistaModelo(repositorio))
 
                 // CAMBIO 3: la navegación sólo se compone si la sesión está abierta
-                PuertaBiometrica(actividad = this@MainActivity, sesion = sesion) {
-                    Navegacion(vistaModelo, hayDeSesion = sesion.haySesion())
+                PermisoRedLocal(actividad = this@MainActivity) {
+                    PuertaBiometrica(
+                        actividad = this@MainActivity,
+                        sesion = sesion
+                    ) {
+                        Navegacion(
+                            vistaModelo,
+                            hayDeSesion = sesion.haySesion()
+                        )
+                    }
                 }
             }
         }

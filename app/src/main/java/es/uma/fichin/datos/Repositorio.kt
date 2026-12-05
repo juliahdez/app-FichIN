@@ -75,6 +75,9 @@ class Repositorio(
             } catch (e: IOException) {
                 // No ha habido respuesta: red caída, backend apagado, dirección mal puesta
                 EstadoUi.Error(MotivoError.SinConexion)
+
+            } catch (e: CancellationException) {
+                throw e
             } catch (e: Exception) {
                 /*
                  * Cualquier otra cosa. Fíjate en lo que NO se hace: no se
@@ -168,6 +171,8 @@ class Repositorio(
             ?: return@withContext EstadoUi.Error(MotivoError.SesionCaducada)
         try {
             EstadoUi.Exito(api.perfil("Bearer $token"))
+        } catch (e: CancellationException) {
+            throw e
         } catch (e: Exception) {
             EstadoUi.Error(MotivoError.Desconocido)
         }
@@ -176,11 +181,35 @@ class Repositorio(
     suspend fun obtenerFichaje(id: Int): EstadoUi<Fichaje> =
         withContext(Dispatchers.IO) {
             val token = sesion.obtenerToken()
-                ?: return@withContext EstadoUi.Error(MotivoError.SesionCaducada)
+                ?: return@withContext EstadoUi.Error(
+                    MotivoError.SesionCaducada
+                )
+
+            if (id <= 0) {
+                return@withContext EstadoUi.Error(
+                    MotivoError.Desconocido
+                )
+            }
+
             try {
                 EstadoUi.Exito(api.fichaje("Bearer $token", id))
+
+            } catch (e: CancellationException) {
+                throw e
+
+            } catch (e: HttpException) {
+                when (e.code()) {
+                    401 -> EstadoUi.Error(
+                        MotivoError.SesionCaducada
+                    )
+                    else -> EstadoUi.Error(
+                        MotivoError.Desconocido
+                    )
+                }
+
             } catch (e: IOException) {
                 EstadoUi.Error(MotivoError.SinConexion)
+
             } catch (e: Exception) {
                 EstadoUi.Error(MotivoError.Desconocido)
             }
@@ -230,6 +259,8 @@ class Repositorio(
 
             } catch (e: IOException) {
                 EstadoUi.Error(MotivoError.SinConexion)
+            } catch (e: CancellationException) {
+                throw e
 
             } catch (e: Exception) {
                 EstadoUi.Error(MotivoError.Desconocido)
