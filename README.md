@@ -189,7 +189,7 @@ Ambos archivos están excluidos de Git. Sustituir los valores ficticios únicame
 
 En Windows, utilizar `gradlew.bat` (por ejemplo, `.\gradlew.bat assembleRelease` en PowerShell). El APK se genera en `app/build/outputs/apk/release/`. Una nueva compilación debe verificarse y acompañarse de su propio SHA-256.
 
-Las pruebas automáticas del backend pueden ejecutarse desde `backend/` con `python3 probar_backend.py` (o `py -3 probar_backend.py` en Windows). Utilizan una base de datos temporal y no modifican el historial habitual. Los resultados detallados de seguridad y publicación se recogen en la memoria del proyecto. La release ha sido verificada en macOS; queda pendiente la comprobación independiente en Windows.
+Las pruebas automáticas del backend pueden ejecutarse desde `backend/` con `python3 probar_backend.py` (o `py -3 probar_backend.py` en Windows). Utilizan una base de datos temporal y no modifican el historial habitual. Los resultados detallados de seguridad y publicación se recogen en la memoria del proyecto. La release ha sido verificada en macOS y Windows (API 37).
 
 ## Alcance y limitaciones
 
