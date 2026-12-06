@@ -1,8 +1,8 @@
-# Nota de puesta en marcha — FichIN
+# Nota de puesta en marcha: FichIN
 
 **Grupo B · Seguridad en Entornos Móviles · Universidad de Málaga**
 
-Esta nota permite ejecutar la aplicación de fichaje en el entorno de auditoría sin disponer del código fuente Android ni recompilar el APK. La versión se ha probado en macOS con un emulador API 37. La validación independiente en Windows está pendiente de confirmación.
+Esta nota permite ejecutar la aplicación de fichaje en el entorno de auditoría sin disponer del código fuente Android ni recompilar el APK. La versión se ha probado en macOS y Windows con un emulador API 37.
 
 ## 1. Material suministrado
 
